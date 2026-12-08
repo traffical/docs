@@ -13,7 +13,7 @@ The page has two tabs. **Metrics** is the catalog described here; **Protocols** 
 
 ## The metrics list
 
-Each row shows the metric's name (plus its display alias and any **Synced** or **Certified** badge), its source — a Traffical-native event or a warehouse fact, linked to its definition — its type, unit, and desired direction. Click a row to open the [detail page](#the-metric-detail-page).
+Each row shows the metric's name (plus its display alias and any **Synced** or **Certified** badge), its source — a Traffical-native event or a warehouse fact, linked to its definition — its type, unit (with the [display scale](#display-unit-and-scale), when one is set), and desired direction. Click a row to open the [detail page](#the-metric-detail-page).
 
 Filter chips narrow the list by source (**Event** / **Warehouse**), by **Synced** (config-as-code metrics), by **Certified**, or show **Archived** metrics, which are hidden by default. Certified and synced metrics have no edit or delete actions in the list — they're read-only until [uncertified](#certification) or changed in your config file.
 
@@ -68,13 +68,40 @@ Metric names follow a convention — `orders.order_total [sum]`, `purchase per c
 
 - **Filters** restrict which events count (e.g. only `status = completed`). Available columns come from properties marked as dimensions on the [event's property schema](/dashboard/events#properties), or from the fact's dimension columns. Operators: equals, not equals, in, not in.
 - **Timeframe** limits attribution to the first *N* days after first assignment.
-- **Unit** is a display label (`USD`, `items`).
 - **Direction** declares whether the metric should **increase** or **decrease** — it colors results and sets the default guardrail direction when the metric is attached as one. Warehouse measures can carry a preferred direction, which pre-fills this field.
 - **Default MDE (%)** is the smallest change worth acting on — the default [measurement-progress](/statistics/measurement-progress) target wherever this metric is attached.
 
 ### Variance reduction (CUPED)
 
 On **Conversion** and **Sum** metrics you can enable a pre-assignment covariate: the metric's own value over a lookback window (default 14 days) before each unit's first assignment. It shrinks confidence intervals and takes effect only when [CUPED](/statistics/cuped) is also enabled on the policy or project. CUPED isn't available for count or ratio metrics.
+
+### Display: unit and scale
+
+The **Display** section at the bottom of the configuration pane controls how the metric's values are shown. Nothing in it changes the analysis.
+
+- **Unit** is a label shown next to the value (`USD`, `items`).
+- **Show value** sets a display scale: **As-is**, **Per 100**, **Per 1,000**, or **Per 10,000**. The value is multiplied by the scale wherever it's displayed.
+
+A display scale is for metrics whose values are too small to read comfortably. A ratio such as add-to-carts per product view might come out at 0.0032 for one allocation and 0.0034 for another. Set **Show value** to **Per 1,000** and the same results read 3.20 and 3.40.
+
+| Show value | Unit | 0.0032 is shown as |
+|------------|------|--------------------|
+| As-is | *(none)* | `0.00320` |
+| Per 1,000 | *(none)* | `3.20 per 1,000` |
+| Per 1,000 | `adds / 1k views` | `3.20 adds / 1k views` |
+
+When a unit is set, it replaces the "per 1,000" label, so word the unit to say what is being counted. The line under the fields previews the result as you change them.
+
+What a scale does and doesn't affect:
+
+- **It applies to** the metric's value per allocation and its confidence interval, on the scorecard and in the metric's details, and to the chart on a ratio metric's detail page. The caption under the metric's name ends with "shown per 1,000" so readers know a scale is in play.
+- **It doesn't apply to** totals and counts, such as the sum behind a Sum metric or the number of conversions.
+- **Lift, the lift's confidence interval, and the p-value are identical** with or without a scale. Stored results are never rescaled, and changing the scale takes effect immediately without a new analysis.
+- **With a scale, percent formatting is off.** A conversion metric normally reads as a percentage (3.45%); at Per 1,000 it reads `34.50 per 1,000` instead.
+
+<Note>
+The display scale is set in the dashboard. It isn't part of the [config file](/tools/config-file) yet, so [synced](#certification) metrics, which are read-only in the dashboard, show their values as-is.
+</Note>
 
 ## Certification
 
@@ -105,7 +132,7 @@ Primary and secondary attachments can carry a per-policy **target MDE** override
 
 ## Reading the results scorecard
 
-The policy's scorecard lists every attached metric grouped by role, with per-allocation lift, confidence interval, and a significance verdict; guardrails additionally show a status chip against their threshold.
+The policy's scorecard lists every attached metric grouped by role, with per-allocation lift, confidence interval, and a significance verdict; guardrails additionally show a status chip against their threshold. Values appear in the metric's unit and [display scale](#display-unit-and-scale).
 
 <Frame caption="Policy metrics scorecard">
   <img src="/images/placeholders/policy-metrics-scorecard.png" alt="Policy scorecard grouped into primary, secondary, and guardrail sections with per-allocation confidence intervals" />
@@ -121,7 +148,7 @@ Right after attaching, the scorecard is in a **pending** state: a banner confirm
 
 The detail page shows the metric's volume over time with a date-range picker (last 30 days by default), and every policy using the metric with its role in each. For conversion metrics the chart shows raw conversions — a *rate* needs an [enrolled](/concepts/terminology#the-three-counts) population, so rates live on the per-policy scorecard.
 
-The **Definition** rail summarizes the source (linked to its event or fact), unit, default MDE, measure column, timeframe, and filters, alongside a metadata card with IDs and timestamps.
+The **Definition** rail summarizes the source (linked to its event or fact), unit, display scale (when one is set), default MDE, measure column, timeframe, and filters, alongside a metadata card with IDs and timestamps.
 
 ### Editing, archiving, and deleting
 

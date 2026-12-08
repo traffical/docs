@@ -646,3 +646,19 @@ Manifest gains `entry-points-list.png`.
 
 **Sources:** the platform's entry point catalog pages and editor, the policy's entry point selector and its confirmation and rules dialogs, entry point validation, qualification in the analysis, the qualification diagnostics and measurement progress basis, and the definition revision rules; cross-checked in the dashboard.
 
+---
+
+## Metric display scale — 2026-12-08
+
+### Goal
+Document the new display scale on metric definitions: where to set it, what it changes on screen, and what it leaves alone. Checked against the platform source and the dashboard components.
+
+### Edits
+
+#### `dashboard/metrics.mdx`
+**Before:** **Unit** was one bullet under "Filters, timeframe, and direction": a display label.
+**After:** New **Display: unit and scale** section under "Creating a metric". Unit moves there, next to **Show value** (As-is, Per 100, Per 1,000, Per 10,000), with a worked example table, the rule that a unit replaces the "per 1,000" label, and what a scale applies to (per-allocation value and its interval, the ratio chart) and does not (totals and counts; lift, its interval and the p-value are unchanged; no new analysis). Notes that percent formatting is off when a scale is set, and that the scale is not in the config file yet, so synced metrics show values as-is. The metrics list, the results scorecard and the Definition rail each gain a mention.
+
+**Not done:** the `create-metric-dialog.png` placeholder still shows the dialog without the Display section.
+
+**Sources:** the platform's metric dialog, the metric value formatting shared by the results views, the metric definition validation, and the CLI's metrics config mapping.
